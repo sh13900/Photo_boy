@@ -159,9 +159,9 @@ async def save_photo(update, context):
         "عکس با موفقیت ذخیره شد! ✅"
     )
 
-    return ConversationHandler.ENDd
+    return ConversationHandler.END
     
-    ef photo_conversation():
+    def photo_conversation():
     return ConversationHandler(
         entry_points=[
             CommandHandler("addphoto", addphoto)
