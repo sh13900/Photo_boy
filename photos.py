@@ -166,7 +166,9 @@ async def save_photo(update, context):
 
     if not is_admin(update.effective_user.id):
         await query.message.reply_text("اجازه دسترسی نداری.")
-        return ConversationHandler.ENDcategory_id = int(query.data.replace("save_", ""))
+        return ConversationHandler.END
+        
+        category_id = int(query.data.replace("save_", ""))
     photo_id = context.user_data.get("new_photo")
 
     if not photo_id:
