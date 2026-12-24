@@ -1,4 +1,5 @@
 import random
+
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import (
     ConversationHandler,
@@ -7,6 +8,7 @@ from telegram.ext import (
     CallbackQueryHandler,
     filters,
 )
+
 from database import connect
 
 OWNER_ID = 6156852287
@@ -41,8 +43,12 @@ async def show_categories(update, context):
 
     for category_id, name in categories:
         row.append(
-            InlineKeyboardButton(name, callback_data=f"cat_{category_id}")
+            InlineKeyboardButton(
+                name,
+                callback_data=f"cat_{category_id}"
+            )
         )
+
         if len(row) == 2:
             keyboard.append(row)
             row = []
@@ -77,9 +83,8 @@ async def category_callback(update, context):
         )
         return
 
-    await query.message.reply_photo(
-        photo=random.choice(photos)[0]
-    )
+    photo = random.choice(photos)[0]
+    await query.message.reply_photo(photo=photo)
 
 
 async def addphoto(update, context):
@@ -88,7 +93,7 @@ async def addphoto(update, context):
         return ConversationHandler.END
 
     await update.message.reply_text(
-        "حالا عکس موردنظرت رو بفرست."
+        "عکسی که می‌خوای اضافه کنی بفرست."
     )
     return WAITING_PHOTO
 
@@ -107,10 +112,12 @@ async def receive_photo(update, context):
     conn.close()
 
     keyboard = [
-        [InlineKeyboardButton(
-            name,
-            callback_data=f"save_{category_id}"
-        )]
+        [
+            InlineKeyboardButton(
+                name,
+                callback_data=f"save_{category_id}"
+            )
+        ]
         for category_id, name in categories
     ]
 
@@ -118,6 +125,7 @@ async def receive_photo(update, context):
         "عکس رو در کدوم دسته ذخیره کنم؟",
         reply_markup=InlineKeyboardMarkup(keyboard)
     )
+
     return WAITING_CATEGORY
 
 
@@ -146,16 +154,16 @@ async def save_photo(update, context):
     conn.close()
 
     context.user_data.pop("new_photo", None)
-    await query.message.reply_text("عکس با موفقیت ذخیره شد! ✅")
-    return ConversationHandler.END
 
+    await query.message.reply_text(
+        "عکس با موفقیت ذخیره شد! ✅"
+    )
 
-async def cancel_addphoto(update, context):
-    context.user_data.pop("new_photo", None)
-    await update.message.reply_text("عملیات لغو شد.")
     return ConversationHandler.ENDdef photo_conversation():
     return ConversationHandler(
-        entry_points=[CommandHandler("addphoto", addphoto)],
+        entry_points=[
+            CommandHandler("addphoto", addphoto)
+        ],
         states={
             WAITING_PHOTO: [
                 MessageHandler(filters.PHOTO, receive_photo)
@@ -167,7 +175,10 @@ async def cancel_addphoto(update, context):
                 )
             ],
         },
-        fallbacks=[
-            CommandHandler("cancel", cancel_addphoto)
-        ],
     )
+
+
+async def cancel_addphoto(update, context):
+    context.user_data.pop("new_photo", None)
+    await update.message.reply_text("عملیات لغو شد.")
+    return ConversationHandler.END
