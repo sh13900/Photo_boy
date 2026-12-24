@@ -2,6 +2,7 @@ import sqlite3
 
 DB_NAME = "bot.db"
 
+
 def connect():
     return sqlite3.connect(DB_NAME)
 
@@ -49,12 +50,20 @@ def init_db():
         "رونالدو(گوشی)",
         "رونالدو(لپ تاپ،کامپیوتر)",
         "مسی(گوشی)",
-        "مسی(لپ تاپ،کامپیوتر)"
+        "مسی(لپ تاپ،کامپیوتر)",
+        "هری پاتر(گوشی)",
+        "هری پاتر(لپ تاپ،کامپیوتر)"
     ]
 
     for name in categories:
         cursor.execute(
-            "INSERT INTO categories (name) SELECT ? WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = ?)",
+            """
+            INSERT INTO categories (name)
+            SELECT ?
+            WHERE NOT EXISTS (
+                SELECT 1 FROM categories WHERE name = ?
+            )
+            """,
             (name, name)
         )
 
