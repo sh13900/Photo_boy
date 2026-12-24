@@ -177,6 +177,7 @@ def photo_conversation():
                 )
             ],
         },
+        fallbacks=[],
     )
 
 
