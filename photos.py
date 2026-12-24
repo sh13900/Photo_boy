@@ -161,8 +161,8 @@ async def save_photo(update, context):
 
     return ConversationHandler.END
     
-    def photo_conversation():
-       return ConversationHandler(
+def photo_conversation():
+    return ConversationHandler(
         entry_points=[
             CommandHandler("addphoto", addphoto)
         ],
