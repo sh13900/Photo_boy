@@ -173,7 +173,7 @@ async def cancel_addphoto(update, context):
                 )
             ],
         },
+        def photo_conversation():
         fallbacks=[
-            CommandHandler("cancel", cancel_addphoto)
-        ],
+            CommandHandler("cancel", cancel_addphoto)],
     )
