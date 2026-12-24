@@ -1,8 +1,5 @@
 import random
-from telegram import (
-    InlineKeyboardButton,
-    InlineKeyboardMarkup,
-)
+from telegram import InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import (
     ConversationHandler,
     CommandHandler,
@@ -13,10 +10,14 @@ from telegram.ext import (
 from database import connect
 
 OWNER_ID = 6156852287
-WAITING_PHOTO, WAITING_CATEGORY = range(2)
+WAITING_PHOTO = 1
+WAITING_CATEGORY = 2
 
 
 def is_admin(user_id):
+    if user_id == OWNER_ID:
+        return True
+
     conn = connect()
     cursor = conn.cursor()
     cursor.execute(
@@ -25,8 +26,7 @@ def is_admin(user_id):
     )
     result = cursor.fetchone()
     conn.close()
-
-    return user_id == OWNER_ID or result is not None
+    return result is not None
 
 
 async def show_categories(update, context):
@@ -41,10 +41,7 @@ async def show_categories(update, context):
 
     for category_id, name in categories:
         row.append(
-            InlineKeyboardButton(
-                name,
-                callback_data=f"cat_{category_id}"
-            )
+            InlineKeyboardButton(name, callback_data=f"cat_{category_id}")
         )
         if len(row) == 2:
             keyboard.append(row)
@@ -80,8 +77,9 @@ async def category_callback(update, context):
         )
         return
 
-    photo = random.choice(photos)[0]
-    await query.message.reply_photo(photo=photo)
+    await query.message.reply_photo(
+        photo=random.choice(photos)[0]
+    )
 
 
 async def addphoto(update, context):
@@ -90,19 +88,17 @@ async def addphoto(update, context):
         return ConversationHandler.END
 
     await update.message.reply_text(
-        "عکسی که می‌خوای اضافه کنی بفرست."
+        "حالا عکس موردنظرت رو بفرست."
     )
     return WAITING_PHOTO
 
 
 async def receive_photo(update, context):
     if not update.message.photo:
-        await update.message.reply_text("لطفاً یک عکس بفرست.")
+        await update.message.reply_text("لطفاً عکس بفرست.")
         return WAITING_PHOTO
 
-    context.user_data["new_photo"] = (
-        update.message.photo[-1].file_id
-    )
+    context.user_data["new_photo"] = update.message.photo[-1].file_id
 
     conn = connect()
     cursor = conn.cursor()
@@ -119,10 +115,9 @@ async def receive_photo(update, context):
     ]
 
     await update.message.reply_text(
-        "عکس در کدام دسته قرار بگیره؟",
+        "عکس رو در کدوم دسته ذخیره کنم؟",
         reply_markup=InlineKeyboardMarkup(keyboard)
     )
-
     return WAITING_CATEGORY
 
 
@@ -138,7 +133,7 @@ async def save_photo(update, context):
     photo_id = context.user_data.get("new_photo")
 
     if not photo_id:
-        await query.message.reply_text("عکس پیدا نشد. دوباره شروع کن.")
+        await query.message.reply_text("عکس پیدا نشد. دوباره /addphoto بزن.")
         return ConversationHandler.END
 
     conn = connect()
@@ -151,7 +146,6 @@ async def save_photo(update, context):
     conn.close()
 
     context.user_data.pop("new_photo", None)
-
     await query.message.reply_text("عکس با موفقیت ذخیره شد! ✅")
     return ConversationHandler.END
 
@@ -173,7 +167,7 @@ async def cancel_addphoto(update, context):
                 )
             ],
         },
-        def photo_conversation():
         fallbacks=[
-            CommandHandler("cancel", cancel_addphoto)],
+            CommandHandler("cancel", cancel_addphoto)
+        ],
     )
