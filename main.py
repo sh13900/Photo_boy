@@ -11,7 +11,11 @@ from telegram.ext import (
 )
 
 from database import init_db
-from photos import show_categories, category_callback
+from photos import (
+    show_categories,
+    category_callback,
+    photo_conversation,
+)
 
 load_dotenv()
 TOKEN = os.getenv("BOT_TOKEN")
@@ -28,16 +32,22 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 def main():
     if not TOKEN:
-        raise ValueError("BOT_TOKEN در فایل .env پیدا نشد!")
+        raise ValueError("BOT_TOKEN پیدا نشد!")
 
     init_db()
 
     app = Application.builder().token(TOKEN).build()
 
     app.add_handler(CommandHandler("start", start))
+
     app.add_handler(
-        CallbackQueryHandler(category_callback, pattern=r"^cat_\d+$")
+        CallbackQueryHandler(
+            category_callback,
+            pattern=r"^cat_\d+$"
+        )
     )
+
+    app.add_handler(photo_conversation())
 
     print("Photo Bot is running...")
     app.run_polling()
